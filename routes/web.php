@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Dashboard\UserController;
+use App\Http\Controllers\Dashboard\CategoryController;
 use App\Http\Controllers\Dashboard\DashboardController;
 
 Route::get('/', function () {
@@ -27,6 +28,11 @@ Route::middleware('auth')->group(function () {
         Route::get('export/users', [UserController::class, 'export'])->name('users.export');
         Route::get('import/users', [UserController::class, 'importForm'])->name('users.import.form');
         Route::post('import/users', [UserController::class, 'import'])->name('users.import');
+
+        Route::resource('categories', CategoryController::class);
+        Route::get('export/categories', [CategoryController::class, 'export'])->name('categories.export');
+        Route::get('import/categories', [CategoryController::class, 'importForm'])->name('categories.import.form');
+        Route::post('import/categories', [CategoryController::class, 'import'])->name('categories.import');
 
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::get('notifications/{batchId}', [NotificationController::class, 'show'])->name('notifications.show');
