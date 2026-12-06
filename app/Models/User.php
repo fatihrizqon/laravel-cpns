@@ -30,36 +30,12 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'company_id',
         'username',
         'name',
         'email',
         'password',
         'status',
-        'last_company_id',
     ];
-
-    public function company(): BelongsTo
-    {
-        return $this->belongsTo(Company::class);
-    }
-
-    public function ownedCompanies(): HasMany
-    {
-        return $this->hasMany(Company::class, 'owner_id');
-    }
-
-    public function companies(): BelongsToMany
-    {
-        return $this->belongsToMany(Company::class, 'company_members')
-            ->withPivot(['invited_by', 'joined_at'])
-            ->withTimestamps();
-    }
-
-    public function lastCompany(): BelongsTo
-    {
-        return $this->belongsTo(Company::class, 'last_company_id');
-    }
 
     /**
      * The attributes that should be hidden for serialization.

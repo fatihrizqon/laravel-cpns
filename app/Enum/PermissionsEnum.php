@@ -4,11 +4,6 @@ namespace App\Enum;
 
 enum PermissionsEnum: string
 {
-    // Company
-    case CompanyRead = 'company:read';
-    case CompanyUpdate = 'company:update';
-    case CompanyDelete = 'company:delete';
-
     // Users
     case UsersRead = 'users:read';
     case UsersManage = 'users:manage';
@@ -46,9 +41,6 @@ enum PermissionsEnum: string
     public static function labels(): array
     {
         return [
-            self::CompanyRead->value => 'Lihat Data Company',
-            self::CompanyUpdate->value => 'Perbarui Data Company',
-            self::CompanyDelete->value => 'Hapus Company',
             self::UsersRead->value => 'Lihat Pengguna',
             self::UsersManage->value => 'Kelola Pengguna & Hak Akses',
             self::CoaRead->value => 'Lihat Chart of Accounts',
@@ -66,7 +58,6 @@ enum PermissionsEnum: string
             self::BankManage->value => 'Kelola Rekening & Mutasi Bank',
             self::BankReconciliationComplete->value => 'Selesaikan Rekonsiliasi Bank',
             self::AuditRead->value => 'Lihat Jejak Audit Finansial',
-            self::OwnershipTransfer->value => 'Transfer Kepemilikan Company',
         ];
     }
 

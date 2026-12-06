@@ -3,7 +3,6 @@
 namespace App\Traits;
 
 use App\Models\AuditLog;
-use App\Models\Company;
 use Illuminate\Support\Facades\Auth;
 
 trait Auditable
@@ -27,14 +26,7 @@ trait Auditable
 
     public function recordAuditLog(string $event, ?array $oldValues = null, ?array $newValues = null): void
     {
-        $companyId = ($this instanceof Company) ? $this->id : ($this->company_id ?? session('active_company_id'));
-
-        if (!$companyId) {
-            return;
-        }
-
         AuditLog::create([
-            'company_id' => $companyId,
             'user_id' => Auth::id(),
             'event' => $event,
             'auditable_type' => static::class,

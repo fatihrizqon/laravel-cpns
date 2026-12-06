@@ -62,8 +62,6 @@ class BusinessRuleException extends Exception
             'CUSTOMER_HAS_OPEN_TRANSACTIONS' => 'Customer masih memiliki transaksi terbuka.',
             'VENDOR_HAS_OPEN_TRANSACTIONS' => 'Vendor masih memiliki transaksi terbuka.',
             'SELF_APPROVAL_NOT_ALLOWED' => 'Pembuat dokumen (maker) tidak dapat menyetujui dokumen sendiri.',
-            'OWNER_PROTECTED' => 'Owner company tidak dapat diubah atau dihapus kecuali melalui transfer ownership.',
-            'NO_ACTIVE_COMPANY' => 'Silakan pilih company aktif terlebih dahulu.',
             default => 'Terjadi pelanggaran aturan bisnis finansial.',
         };
     }

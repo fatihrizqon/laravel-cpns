@@ -14,7 +14,6 @@ class AuditLog extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'company_id',
         'user_id',
         'event',
         'auditable_type',
@@ -31,11 +30,6 @@ class AuditLog extends Model
         'new_values' => 'array',
         'created_at' => 'datetime',
     ];
-
-    public function company(): BelongsTo
-    {
-        return $this->belongsTo(Company::class);
-    }
 
     public function user(): BelongsTo
     {

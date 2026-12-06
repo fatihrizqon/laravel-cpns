@@ -5,7 +5,7 @@ services:
       args:
         UID: ${UID:-1000}
         GID: ${GID:-1000}
-    container_name: laravel_app
+    container_name: laravel_cpns_app
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
@@ -25,7 +25,7 @@ services:
 
   web:
     image: nginx:1.27-alpine
-    container_name: laravel_web
+    container_name: laravel_cpns_web
     restart: unless-stopped
     ports:
       - "${APP_PORT:-8080}:80"
@@ -39,7 +39,7 @@ services:
 
   db:
     image: postgres:17-alpine
-    container_name: laravel_db
+    container_name: laravel_cpns_db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_DATABASE:-laravel}
@@ -59,7 +59,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: laravel_redis
+    container_name: laravel_cpns_redis
     restart: unless-stopped
     volumes:
       - redisdata:/data
@@ -73,7 +73,7 @@ services:
       args:
         UID: ${UID:-1000}
         GID: ${GID:-1000}
-    container_name: laravel_queue
+    container_name: laravel_cpns_queue
     restart: unless-stopped
     command: php artisan queue:work --verbose --tries=3 --timeout=60
     working_dir: /var/www/html
@@ -97,7 +97,7 @@ services:
       args:
         UID: ${UID:-1000}
         GID: ${GID:-1000}
-    container_name: laravel_reverb
+    container_name: laravel_cpns_reverb
     restart: unless-stopped
     command: php artisan reverb:start --host=0.0.0.0 --port=8081
     working_dir: /var/www/html
@@ -117,7 +117,7 @@ services:
 
   vite:
     image: node:22-alpine
-    container_name: laravel_vite
+    container_name: laravel_cpns_vite
     working_dir: /var/www/html
     volumes:
       - .:/var/www/html
