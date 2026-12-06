@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Models\Question;
 use App\Models\QuestionOption;
 use Illuminate\View\View;
 use App\Exports\QuestionOptionsExport;
@@ -19,7 +20,8 @@ class QuestionOptionController extends Controller
      */
     public function index(Request $request) : View
     {
-        $models = QuestionOption::filter($request->get('filters'))
+        $models = QuestionOption::with(['question'])
+                                ->filter($request->get('filters'))
                                 ->search($request->get('search'))
                                 ->orderBy('id')
                                 ->paginate($request->get('per-page', 10))
@@ -44,8 +46,9 @@ class QuestionOptionController extends Controller
     public function form(string $id = null)
     {
         $model = empty($id) ? new QuestionOption : $this->findModel(['id' => $id]);
+        $questions = Question::orderBy('q_key')->get();
 
-        return view('dashboard.question-options.form', compact('model'));
+        return view('dashboard.question-options.form', compact('model', 'questions'));
     }
 
     /**

@@ -22,28 +22,43 @@ $action = empty($model->id) ? route('questions.store') : route('questions.update
 
         <div class="grid grid-cols-3 items-start gap-4">
             <div class="col-span-1 pt-2">
-                <x-input-label for="category_id">Category ID</x-input-label>
+                <x-input-label for="category_id">Category</x-input-label>
             </div>
             <div class="col-span-2">
-                <x-text-input id="category_id" class="block w-full" type="number" name="category_id" />
+                <select id="category_id" name="category_id" class="py-3 px-4 pe-9 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400">
+                    <option value="">-- Select Category --</option>
+                    @foreach($categories as $category)
+                        <option value="{{ $category->id }}">{{ $category->code }} - {{ $category->name }}</option>
+                    @endforeach
+                </select>
             </div>
         </div>
 
         <div class="grid grid-cols-3 items-start gap-4">
             <div class="col-span-1 pt-2">
-                <x-input-label for="scored_root_id">Scored Root ID</x-input-label>
+                <x-input-label for="scored_root_id">Scored Root</x-input-label>
             </div>
             <div class="col-span-2">
-                <x-text-input id="scored_root_id" class="block w-full" type="number" name="scored_root_id" />
+                <select id="scored_root_id" name="scored_root_id" class="py-3 px-4 pe-9 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400">
+                    <option value="">-- None --</option>
+                    @foreach($categories as $category)
+                        <option value="{{ $category->id }}">{{ $category->code }} - {{ $category->name }}</option>
+                    @endforeach
+                </select>
             </div>
         </div>
 
         <div class="grid grid-cols-3 items-start gap-4">
             <div class="col-span-1 pt-2">
-                <x-input-label for="stimulus_id">Stimulus ID</x-input-label>
+                <x-input-label for="stimulus_id">Stimulus</x-input-label>
             </div>
             <div class="col-span-2">
-                <x-text-input id="stimulus_id" class="block w-full" type="number" name="stimulus_id" />
+                <select id="stimulus_id" name="stimulus_id" class="py-3 px-4 pe-9 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400">
+                    <option value="">-- None --</option>
+                    @foreach($stimuli as $stimulus)
+                        <option value="{{ $stimulus->id }}">{{ $stimulus->s_key }}{{ $stimulus->title ? ' - ' . $stimulus->title : '' }}</option>
+                    @endforeach
+                </select>
             </div>
         </div>
 

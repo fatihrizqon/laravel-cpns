@@ -13,10 +13,17 @@ $action = empty($model->id) ? route('categories.store') : route('categories.upda
     <div class="modal-body">
         <div class="grid grid-cols-3 items-start gap-4">
             <div class="col-span-1 pt-2">
-                <x-input-label for="parent_id">Parent ID</x-input-label>
+                <x-input-label for="parent_id">Parent Category</x-input-label>
             </div>
             <div class="col-span-2">
-                <x-text-input id="parent_id" class="block w-full" type="number" name="parent_id" />
+                <select id="parent_id" name="parent_id" class="py-3 px-4 pe-9 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400">
+                    <option value="">-- None (Root) --</option>
+                    @foreach($categories as $category)
+                        @if($category->id !== $model->id)
+                            <option value="{{ $category->id }}">{{ $category->code }} - {{ $category->name }}</option>
+                        @endif
+                    @endforeach
+                </select>
             </div>
         </div>
 

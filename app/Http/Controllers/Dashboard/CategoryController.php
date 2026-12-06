@@ -44,8 +44,9 @@ class CategoryController extends Controller
     public function form(string $id = null)
     {
         $model = empty($id) ? new Category : $this->findModel(['id' => $id]);
+        $categories = Category::orderBy('code')->get();
 
-        return view('dashboard.categories.form', compact('model'));
+        return view('dashboard.categories.form', compact('model', 'categories'));
     }
 
     /**

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Models\Category;
 use App\Models\Question;
+use App\Models\Stimulus;
 use Illuminate\View\View;
 use App\Exports\QuestionsExport;
 use Illuminate\Http\Request;
@@ -19,7 +21,8 @@ class QuestionController extends Controller
      */
     public function index(Request $request) : View
     {
-        $models = Question::filter($request->get('filters'))
+        $models = Question::with(['category', 'scoredRoot', 'stimulus'])
+                          ->filter($request->get('filters'))
                           ->search($request->get('search'))
                           ->orderBy('id')
                           ->paginate($request->get('per-page', 10))
@@ -44,8 +47,10 @@ class QuestionController extends Controller
     public function form(string $id = null)
     {
         $model = empty($id) ? new Question : $this->findModel(['id' => $id]);
+        $categories = Category::orderBy('code')->get();
+        $stimuli = Stimulus::orderBy('s_key')->get();
 
-        return view('dashboard.questions.form', compact('model'));
+        return view('dashboard.questions.form', compact('model', 'categories', 'stimuli'));
     }
 
     /**
