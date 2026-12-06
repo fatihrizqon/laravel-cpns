@@ -5,6 +5,9 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Dashboard\UserController;
 use App\Http\Controllers\Dashboard\CategoryController;
+use App\Http\Controllers\Dashboard\StimulusController;
+use App\Http\Controllers\Dashboard\QuestionController;
+use App\Http\Controllers\Dashboard\QuestionOptionController;
 use App\Http\Controllers\Dashboard\DashboardController;
 
 Route::get('/', function () {
@@ -33,6 +36,21 @@ Route::middleware('auth')->group(function () {
         Route::get('export/categories', [CategoryController::class, 'export'])->name('categories.export');
         Route::get('import/categories', [CategoryController::class, 'importForm'])->name('categories.import.form');
         Route::post('import/categories', [CategoryController::class, 'import'])->name('categories.import');
+
+        Route::resource('stimuli', StimulusController::class);
+        Route::get('export/stimuli', [StimulusController::class, 'export'])->name('stimuli.export');
+        Route::get('import/stimuli', [StimulusController::class, 'importForm'])->name('stimuli.import.form');
+        Route::post('import/stimuli', [StimulusController::class, 'import'])->name('stimuli.import');
+
+        Route::resource('questions', QuestionController::class);
+        Route::get('export/questions', [QuestionController::class, 'export'])->name('questions.export');
+        Route::get('import/questions', [QuestionController::class, 'importForm'])->name('questions.import.form');
+        Route::post('import/questions', [QuestionController::class, 'import'])->name('questions.import');
+
+        Route::resource('question-options', QuestionOptionController::class);
+        Route::get('export/question-options', [QuestionOptionController::class, 'export'])->name('question-options.export');
+        Route::get('import/question-options', [QuestionOptionController::class, 'importForm'])->name('question-options.import.form');
+        Route::post('import/question-options', [QuestionOptionController::class, 'import'])->name('question-options.import');
 
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::get('notifications/{batchId}', [NotificationController::class, 'show'])->name('notifications.show');

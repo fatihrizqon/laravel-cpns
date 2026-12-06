@@ -172,6 +172,22 @@
                 <i data-lucide="users" class="shrink-0 size-4"></i>
                 User Management
             </a>
+            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm font-medium {{ request()->routeIs('categories.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-800 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-700' }}" href="{{ route('categories.index') }}">
+                <i data-lucide="folder-tree" class="shrink-0 size-4"></i>
+                Categories
+            </a>
+            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm font-medium {{ request()->routeIs('stimuli.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-800 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-700' }}" href="{{ route('stimuli.index') }}">
+                <i data-lucide="book-open" class="shrink-0 size-4"></i>
+                Stimuli
+            </a>
+            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm font-medium {{ request()->routeIs('questions.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-800 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-700' }}" href="{{ route('questions.index') }}">
+                <i data-lucide="help-circle" class="shrink-0 size-4"></i>
+                Questions
+            </a>
+            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm font-medium {{ request()->routeIs('question-options.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-800 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-700' }}" href="{{ route('question-options.index') }}">
+                <i data-lucide="list-checks" class="shrink-0 size-4"></i>
+                Question Options
+            </a>
         </div>
     </div>
 
@@ -196,6 +212,30 @@
                    class="{{ $base }} {{ request()->routeIs('users.*') ? $active : $inactive }}"
                    @if(request()->routeIs('users.*')) aria-current="page" @endif>
                     User Management
+                </a>
+
+                <a href="{{ route('categories.index') }}"
+                   class="{{ $base }} {{ request()->routeIs('categories.*') ? $active : $inactive }}"
+                   @if(request()->routeIs('categories.*')) aria-current="page" @endif>
+                    Categories
+                </a>
+
+                <a href="{{ route('stimuli.index') }}"
+                   class="{{ $base }} {{ request()->routeIs('stimuli.*') ? $active : $inactive }}"
+                   @if(request()->routeIs('stimuli.*')) aria-current="page" @endif>
+                    Stimuli
+                </a>
+
+                <a href="{{ route('questions.index') }}"
+                   class="{{ $base }} {{ request()->routeIs('questions.*') ? $active : $inactive }}"
+                   @if(request()->routeIs('questions.*')) aria-current="page" @endif>
+                    Questions
+                </a>
+
+                <a href="{{ route('question-options.index') }}"
+                   class="{{ $base }} {{ request()->routeIs('question-options.*') ? $active : $inactive }}"
+                   @if(request()->routeIs('question-options.*')) aria-current="page" @endif>
+                    Question Options
                 </a>
 
             </nav>
