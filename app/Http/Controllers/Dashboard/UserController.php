@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Models\Company;
 use App\Models\User;
 use Illuminate\View\View;
 use App\Exports\UsersExport;
@@ -20,11 +19,7 @@ class UserController extends Controller
      */
     public function index(Request $request) : View
     {
-        $company = Company::current();
-
-        $models = User::when($company, fn ($q) => $q->where('company_id', $company->id))
-                      ->when(!$company, fn ($q) => $q->whereRaw('1 = 0'))
-                      ->filter($request->get('filters'))
+        $models = User::filter($request->get('filters'))
                       ->search($request->get('search'))
                       ->orderBy('id')
                       ->paginate($request->get('per-page', 10))
@@ -71,10 +66,6 @@ class UserController extends Controller
         }
 
         $model->autoFill($params);
-
-        if (empty($id) && ($company = Company::current())) {
-            $model->company_id = $company->id;
-        }
 
         $model->saveOrFail();
 

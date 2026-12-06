@@ -127,7 +127,6 @@
                 </p>
 
                 <!-- Action Links -->
-                @if(\App\Models\Company::current())
                 <div class="mt-auto flex flex-col gap-y-2">
                     <a href="{{ route('users.index') }}" class="flex items-center justify-between py-2 px-3 bg-gray-50 hover:bg-gray-100 rounded-lg dark:bg-neutral-800 dark:hover:bg-neutral-700 transition">
                         <div class="flex items-center gap-x-3">
@@ -149,7 +148,6 @@
                         <i data-lucide="chevron-right" class="size-4 text-gray-500"></i>
                     </a>
                 </div>
-                @endif
             </div>
         </div>
     </div>

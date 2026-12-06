@@ -18,7 +18,6 @@
                 </button>
 
                 <!-- Active Company Switcher -->
-                <x-company-switcher />
             </div>
 
             <!-- Language, Help, Notifikasi & Avatar (kanan) -->
@@ -169,15 +168,9 @@
                 <i data-lucide="layout-dashboard" class="shrink-0 size-4"></i>
                 Dashboard
             </a>
-            @if(\App\Models\Company::current())
             <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm font-medium {{ request()->routeIs('users.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-800 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-700' }}" href="{{ route('users.index') }}">
                 <i data-lucide="users" class="shrink-0 size-4"></i>
                 User Management
-            </a>
-            @endif
-            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm font-medium {{ request()->routeIs('companies.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-800 hover:bg-gray-100 dark:text-neutral-300 dark:hover:bg-neutral-700' }}" href="{{ route('companies.index') }}">
-                <i data-lucide="briefcase" class="shrink-0 size-4"></i>
-                Company Management
             </a>
         </div>
     </div>
@@ -199,18 +192,10 @@
                     Dashboard
                 </a>
 
-                @if(\App\Models\Company::current())
                 <a href="{{ route('users.index') }}"
                    class="{{ $base }} {{ request()->routeIs('users.*') ? $active : $inactive }}"
                    @if(request()->routeIs('users.*')) aria-current="page" @endif>
                     User Management
-                </a>
-                @endif
-
-                <a href="{{ route('companies.index') }}"
-                   class="{{ $base }} {{ request()->routeIs('companies.*') ? $active : $inactive }}"
-                   @if(request()->routeIs('companies.*')) aria-current="page" @endif>
-                    Company Management
                 </a>
 
             </nav>

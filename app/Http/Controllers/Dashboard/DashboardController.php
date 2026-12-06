@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Models\Company;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -23,34 +22,31 @@ class DashboardController extends Controller
     {
         $now = Carbon::now();
         $lastMonth = $now->copy()->subMonth();
-        $company = Company::current();
-        $baseQuery = User::when($company, fn ($q) => $q->where('company_id', $company->id))
-            ->when(!$company, fn ($q) => $q->whereRaw('1 = 0'));
 
         $statConfigs = [
             'total_users' => [
                 'label' => 'Total Users',
                 'color' => 'blue',
                 'icon' => 'users',
-                'query' => clone $baseQuery,
+                'query' => clone User::query(),
             ],
             'active_users' => [
                 'label' => 'Active Users',
                 'color' => 'green',
                 'icon' => 'user-check',
-                'query' => (clone $baseQuery)->where('status', 1),
+                'query' => User::where('status', 1),
             ],
             'inactive_users' => [
                 'label' => 'Inactive Users',
                 'color' => 'red',
                 'icon' => 'user-x',
-                'query' => (clone $baseQuery)->where('status', 0),
+                'query' => User::where('status', 0),
             ],
             'unverified_users' => [
                 'label' => 'Unverified Emails',
                 'color' => 'yellow',
                 'icon' => 'mail-warning',
-                'query' => (clone $baseQuery)->whereNull('email_verified_at'),
+                'query' => User::whereNull('email_verified_at'),
             ],
         ];
 
@@ -83,12 +79,9 @@ class DashboardController extends Controller
     private function getChartData(): array
     {
         $year = Carbon::now()->year;
-        $company = Company::current();
         
         // Menggunakan SQL Aggregation agar tidak menarik jutaan object User ke RAM (Extreme Performance)
-        $monthlyCounts = User::when($company, fn ($q) => $q->where('company_id', $company->id))
-            ->when(!$company, fn ($q) => $q->whereRaw('1 = 0'))
-            ->whereYear('created_at', $year)
+        $monthlyCounts = User::whereYear('created_at', $year)
             ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
             ->groupByRaw('EXTRACT(MONTH FROM created_at)')
             ->pluck('count', 'month')

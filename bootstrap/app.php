@@ -14,10 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
-            \App\Http\Middleware\SetActiveCompany::class,
         ]);
         $middleware->alias([
-            'active.company' => \App\Http\Middleware\SetActiveCompany::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
