@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Category;
+use App\Models\Question;
+use App\Models\Stimulus;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -24,29 +26,29 @@ class DashboardController extends Controller
         $lastMonth = $now->copy()->subMonth();
 
         $statConfigs = [
-            'total_users' => [
-                'label' => 'Total Users',
+            'total_categories' => [
+                'label' => 'Total Categories',
                 'color' => 'blue',
-                'icon' => 'users',
-                'query' => clone User::query(),
+                'icon' => 'folder-tree',
+                'query' => Category::query(),
             ],
-            'active_users' => [
-                'label' => 'Active Users',
-                'color' => 'green',
-                'icon' => 'user-check',
-                'query' => User::where('status', 1),
-            ],
-            'inactive_users' => [
-                'label' => 'Inactive Users',
-                'color' => 'red',
-                'icon' => 'user-x',
-                'query' => User::where('status', 0),
-            ],
-            'unverified_users' => [
-                'label' => 'Unverified Emails',
+            'total_stimuli' => [
+                'label' => 'Total Stimuli',
                 'color' => 'yellow',
-                'icon' => 'mail-warning',
-                'query' => User::whereNull('email_verified_at'),
+                'icon' => 'book-open',
+                'query' => Stimulus::query(),
+            ],
+            'total_questions' => [
+                'label' => 'Total Questions',
+                'color' => 'green',
+                'icon' => 'help-circle',
+                'query' => Question::query(),
+            ],
+            'published_questions' => [
+                'label' => 'Published Questions',
+                'color' => 'green',
+                'icon' => 'check-circle',
+                'query' => Question::where('status', 'published'),
             ],
         ];
 
@@ -81,7 +83,7 @@ class DashboardController extends Controller
         $year = Carbon::now()->year;
         
         // Menggunakan SQL Aggregation agar tidak menarik jutaan object User ke RAM (Extreme Performance)
-        $monthlyCounts = User::whereYear('created_at', $year)
+        $monthlyCounts = Question::whereYear('created_at', $year)
             ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
             ->groupByRaw('EXTRACT(MONTH FROM created_at)')
             ->pluck('count', 'month')
