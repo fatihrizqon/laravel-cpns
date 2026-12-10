@@ -131,5 +131,12 @@
     "Manage categories": "Manage categories",
     "Manage stimuli": "Manage stimuli",
     "Manage questions": "Manage questions",
-    "Manage question options": "Manage question options"
+    "Manage question options": "Manage question options",
+    "Published Packages": "Published Packages",
+    "Total Exams": "Total Exams",
+    "Average Score": "Average Score",
+    "Exam Attempts": "Exam Attempts",
+    "Exams": "Exams",
+    "Completed Exams": "Completed Exams",
+    "A yearly breakdown of completed exam attempts.": "A yearly breakdown of completed exam attempts."
 }

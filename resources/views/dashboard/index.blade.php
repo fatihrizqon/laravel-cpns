@@ -32,7 +32,7 @@
     <div class="bg-white border border-gray-200 rounded-xl dark:bg-[#1a1a1a] dark:border-neutral-800">
         <!-- Header -->
         <div class="px-4 py-3 sm:px-6 flex justify-between items-center border-b border-gray-200 dark:border-neutral-800">
-            <h2 class="text-sm font-semibold text-gray-800 dark:text-white">{{ __('Questions Added') }} ({{ \Carbon\Carbon::now()->year }})</h2>
+            <h2 class="text-sm font-semibold text-gray-800 dark:text-white">{{ __('Exam Attempts') }} ({{ \Carbon\Carbon::now()->year }})</h2>
             <div class="flex items-center gap-x-3">
                 <button type="button" class="inline-flex items-center gap-x-2 py-1.5 px-3 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 dark:bg-[#1a1a1a] dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800">
                     This Year
@@ -77,7 +77,7 @@
                                 <span class="text-xs text-gray-500 dark:text-neutral-500 absolute -bottom-6">{{ $chartData['labels'][$index] }}</span>
                                 <!-- Tooltip on hover -->
                                 <div class="absolute -top-10 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-800 text-white text-xs rounded py-1 px-2 pointer-events-none whitespace-nowrap z-20">
-                                    {{ $count }} Questions
+                                    {{ $count }} {{ __('Exams') }}
                                 </div>
                             </div>
                         @endforeach
@@ -88,7 +88,7 @@
                 <div class="flex justify-center items-center gap-x-6 mt-4">
                     <span class="inline-flex items-center gap-x-1.5 text-xs text-gray-600 dark:text-neutral-400">
                         <span class="size-2.5 inline-block bg-blue-600 rounded-sm"></span>
-                        {{ __('New Questions') }}
+                        {{ __('Completed Exams') }}
                     </span>
                 </div>
             </div>
@@ -123,7 +123,7 @@
 
                 <!-- Description -->
                 <p class="text-sm text-gray-600 dark:text-neutral-400 mb-6 leading-relaxed">
-                    {{ __('A yearly breakdown of total questions added to the question bank.') }}
+                    {{ __('A yearly breakdown of completed exam attempts.') }}
                 </p>
 
                 <!-- Action Links -->

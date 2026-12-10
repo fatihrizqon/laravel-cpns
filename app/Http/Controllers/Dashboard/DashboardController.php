@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
+use App\Models\Attempt;
+use App\Models\Package;
 use App\Models\Question;
-use App\Models\Stimulus;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,29 +26,23 @@ class DashboardController extends Controller
         $lastMonth = $now->copy()->subMonth();
 
         $statConfigs = [
-            'total_categories' => [
-                'label' => __('Total Categories'),
-                'color' => 'blue',
-                'icon' => 'folder-tree',
-                'query' => Category::query(),
-            ],
-            'total_stimuli' => [
-                'label' => __('Total Stimuli'),
-                'color' => 'yellow',
-                'icon' => 'book-open',
-                'query' => Stimulus::query(),
-            ],
             'total_questions' => [
                 'label' => __('Total Questions'),
-                'color' => 'green',
+                'color' => 'blue',
                 'icon' => 'help-circle',
                 'query' => Question::query(),
             ],
-            'published_questions' => [
-                'label' => __('Published Questions'),
+            'published_packages' => [
+                'label' => __('Published Packages'),
+                'color' => 'yellow',
+                'icon' => 'package',
+                'query' => Package::where('status', 'published'),
+            ],
+            'total_exams' => [
+                'label' => __('Total Exams'),
                 'color' => 'green',
-                'icon' => 'check-circle',
-                'query' => Question::where('status', 'published'),
+                'icon' => 'clipboard-check',
+                'query' => Attempt::whereNotNull('finished_at'),
             ],
         ];
 
@@ -75,6 +69,23 @@ class DashboardController extends Controller
             ];
         }
 
+        $avgScore = round((float) Attempt::whereNotNull('finished_at')->avg('score_total'), 1);
+        $lastMonthAvg = round((float) Attempt::whereNotNull('finished_at')
+            ->whereBetween('finished_at', [$lastMonth->startOfMonth(), $lastMonth->endOfMonth()])
+            ->avg('score_total'), 1);
+        $scoreDiff = round($avgScore - $lastMonthAvg, 1);
+        $scoreGrowth = $lastMonthAvg > 0 ? round(($scoreDiff / $lastMonthAvg) * 100, 1) : ($avgScore > 0 ? 100 : 0);
+
+        $stats[] = [
+            'label' => __('Average Score'),
+            'total' => number_format($avgScore, 1),
+            'diff' => number_format(abs($scoreDiff), 1),
+            'growth' => abs($scoreGrowth),
+            'is_up' => $scoreGrowth >= 0,
+            'color' => 'green',
+            'icon' => 'award',
+        ];
+
         return $stats;
     }
 
@@ -83,9 +94,10 @@ class DashboardController extends Controller
         $year = Carbon::now()->year;
         
         // Menggunakan SQL Aggregation agar tidak menarik jutaan object User ke RAM (Extreme Performance)
-        $monthlyCounts = Question::whereYear('created_at', $year)
-            ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
-            ->groupByRaw('EXTRACT(MONTH FROM created_at)')
+        $monthlyCounts = Attempt::whereNotNull('finished_at')
+            ->whereYear('finished_at', $year)
+            ->selectRaw('EXTRACT(MONTH FROM finished_at) as month, COUNT(*) as count')
+            ->groupByRaw('EXTRACT(MONTH FROM finished_at)')
             ->pluck('count', 'month')
             ->toArray();
         
