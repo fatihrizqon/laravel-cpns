@@ -13,10 +13,74 @@
                     Dashboard
                 </a>
             </li>
+            <li class="hs-accordion {{ request()->routeIs('categories.*', 'stimuli.*', 'questions.*', 'question-options.*') ? 'active' : '' }}" id="master-data-accordion">
+                <button type="button" class="hs-accordion-toggle w-full text-start flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('categories.*', 'stimuli.*', 'questions.*', 'question-options.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" aria-expanded="{{ request()->routeIs('categories.*', 'stimuli.*', 'questions.*', 'question-options.*') ? 'true' : 'false' }}" aria-controls="master-data-accordion-sub">
+                    <i data-lucide="database" class="size-4"></i>
+                    Master Data
+                    <i data-lucide="chevron-down" class="hs-accordion-active:rotate-180 ms-auto size-4 transition-transform"></i>
+                </button>
+                <div id="master-data-accordion-sub" class="hs-accordion-content w-full overflow-hidden transition-[height] duration-300 {{ request()->routeIs('categories.*', 'stimuli.*', 'questions.*', 'question-options.*') ? '' : 'hidden' }}" role="region" aria-labelledby="master-data-accordion">
+                    <ul class="ps-8 pt-1 space-y-1">
+                        <li>
+                            <a class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('categories.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" href="{{ route('categories.index') }}">
+                                Categories
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('stimuli.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" href="{{ route('stimuli.index') }}">
+                                Stimuli
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('questions.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" href="{{ route('questions.index') }}">
+                                Questions
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('question-options.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" href="{{ route('question-options.index') }}">
+                                Question Options
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            <li class="hs-accordion {{ request()->routeIs('packages.*', 'exam.*') ? 'active' : '' }}" id="exam-accordion">
+                <button type="button" class="hs-accordion-toggle w-full text-start flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('packages.*', 'exam.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" aria-expanded="{{ request()->routeIs('packages.*', 'exam.*') ? 'true' : 'false' }}" aria-controls="exam-accordion-sub">
+                    <i data-lucide="clipboard-check" class="size-4"></i>
+                    Simulation / Exam
+                    <i data-lucide="chevron-down" class="hs-accordion-active:rotate-180 ms-auto size-4 transition-transform"></i>
+                </button>
+                <div id="exam-accordion-sub" class="hs-accordion-content w-full overflow-hidden transition-[height] duration-300 {{ request()->routeIs('packages.*', 'exam.*') ? '' : 'hidden' }}" role="region" aria-labelledby="exam-accordion">
+                    <ul class="ps-8 pt-1 space-y-1">
+                        <li>
+                            <a class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('packages.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" href="{{ route('packages.index') }}">
+                                Packages
+                            </a>
+                        </li>
+                        <li>
+                            <a class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('exam.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" href="{{ route('exam.index') }}">
+                                Exam
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
             <li>
                 <a class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('users.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" href="{{ route('users.index') }}">
                     <i data-lucide="users" class="size-4"></i>
                     User Management
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('packages.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" href="{{ route('packages.index') }}">
+                    <i data-lucide="package" class="size-4"></i>
+                    Packages
+                </a>
+            </li>
+            <li>
+                <a class="flex items-center gap-x-3.5 py-2 px-2.5 text-sm rounded-lg hover:bg-gray-100 {{ request()->routeIs('exam.*') ? 'bg-gray-100 text-gray-900 dark:bg-neutral-700 dark:text-white' : 'text-gray-700 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-300' }}" href="{{ route('exam.index') }}">
+                    <i data-lucide="clipboard-check" class="size-4"></i>
+                    Exam
                 </a>
             </li>
             <li class="hs-accordion {{ request()->routeIs('categories.*', 'stimuli.*', 'questions.*', 'question-options.*') ? 'active' : '' }}" id="master-data-accordion">

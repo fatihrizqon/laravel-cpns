@@ -4,9 +4,9 @@
         $hour = now()->hour;
 
         $greeting = match (true) {
-            $hour >= 5 && $hour < 12 => 'Good morning',
-            $hour >= 12 && $hour < 18 => 'Good afternoon',
-            default => 'Good evening',
+            $hour >= 5 && $hour < 12 => __('Good morning'),
+            $hour >= 12 && $hour < 18 => __('Good afternoon'),
+            default => __('Good evening'),
         };
     @endphp
 
@@ -16,7 +16,7 @@
         </h1>
 
         <p class="text-sm text-gray-500 dark:text-neutral-400">
-            Here is the latest overview of your CPNS question bank statistics.
+            {{ __('Here is the latest overview of your CPNS question bank statistics.') }}
         </p>
     </div>
 
@@ -32,7 +32,7 @@
     <div class="bg-white border border-gray-200 rounded-xl dark:bg-[#1a1a1a] dark:border-neutral-800">
         <!-- Header -->
         <div class="px-4 py-3 sm:px-6 flex justify-between items-center border-b border-gray-200 dark:border-neutral-800">
-            <h2 class="text-sm font-semibold text-gray-800 dark:text-white">Questions Added ({{ \Carbon\Carbon::now()->year }})</h2>
+            <h2 class="text-sm font-semibold text-gray-800 dark:text-white">{{ __('Questions Added') }} ({{ \Carbon\Carbon::now()->year }})</h2>
             <div class="flex items-center gap-x-3">
                 <button type="button" class="inline-flex items-center gap-x-2 py-1.5 px-3 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 dark:bg-[#1a1a1a] dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800">
                     This Year
@@ -88,7 +88,7 @@
                 <div class="flex justify-center items-center gap-x-6 mt-4">
                     <span class="inline-flex items-center gap-x-1.5 text-xs text-gray-600 dark:text-neutral-400">
                         <span class="size-2.5 inline-block bg-blue-600 rounded-sm"></span>
-                        New Questions
+                        {{ __('New Questions') }}
                     </span>
                 </div>
             </div>
@@ -123,7 +123,7 @@
 
                 <!-- Description -->
                 <p class="text-sm text-gray-600 dark:text-neutral-400 mb-6 leading-relaxed">
-                    A yearly breakdown of total questions added to the question bank.
+                    {{ __('A yearly breakdown of total questions added to the question bank.') }}
                 </p>
 
                 <!-- Action Links -->
@@ -133,7 +133,7 @@
                             <span class="inline-flex justify-center items-center size-6 rounded-md bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700">
                                 <i data-lucide="folder-tree" class="size-3.5 text-blue-600"></i>
                             </span>
-                            <span class="text-sm font-medium text-gray-800 dark:text-neutral-200">Manage categories</span>
+                            <span class="text-sm font-medium text-gray-800 dark:text-neutral-200">{{ __('Manage categories') }}</span>
                         </div>
                         <i data-lucide="chevron-right" class="size-4 text-gray-500"></i>
                     </a>
@@ -143,7 +143,7 @@
                             <span class="inline-flex justify-center items-center size-6 rounded-md bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700">
                                 <i data-lucide="book-open" class="size-3.5 text-blue-600"></i>
                             </span>
-                            <span class="text-sm font-medium text-gray-800 dark:text-neutral-200">Manage stimuli</span>
+                            <span class="text-sm font-medium text-gray-800 dark:text-neutral-200">{{ __('Manage stimuli') }}</span>
                         </div>
                         <i data-lucide="chevron-right" class="size-4 text-gray-500"></i>
                     </a>
@@ -153,7 +153,7 @@
                             <span class="inline-flex justify-center items-center size-6 rounded-md bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700">
                                 <i data-lucide="help-circle" class="size-3.5 text-blue-600"></i>
                             </span>
-                            <span class="text-sm font-medium text-gray-800 dark:text-neutral-200">Manage questions</span>
+                            <span class="text-sm font-medium text-gray-800 dark:text-neutral-200">{{ __('Manage questions') }}</span>
                         </div>
                         <i data-lucide="chevron-right" class="size-4 text-gray-500"></i>
                     </a>
@@ -163,7 +163,7 @@
                             <span class="inline-flex justify-center items-center size-6 rounded-md bg-white dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700">
                                 <i data-lucide="list-checks" class="size-3.5 text-blue-600"></i>
                             </span>
-                            <span class="text-sm font-medium text-gray-800 dark:text-neutral-200">Manage question options</span>
+                            <span class="text-sm font-medium text-gray-800 dark:text-neutral-200">{{ __('Manage question options') }}</span>
                         </div>
                         <i data-lucide="chevron-right" class="size-4 text-gray-500"></i>
                     </a>

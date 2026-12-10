@@ -54,6 +54,11 @@ class Question extends Model
         return $this->hasMany(QuestionOption::class, 'question_id');
     }
 
+    public function packageQuestions(): HasMany
+    {
+        return $this->hasMany(PackageQuestion::class, 'question_id');
+    }
+
     public function labels(): array
     {
         return [

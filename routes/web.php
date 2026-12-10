@@ -8,7 +8,9 @@ use App\Http\Controllers\Dashboard\CategoryController;
 use App\Http\Controllers\Dashboard\StimulusController;
 use App\Http\Controllers\Dashboard\QuestionController;
 use App\Http\Controllers\Dashboard\QuestionOptionController;
+use App\Http\Controllers\Dashboard\PackageController;
 use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Exam\ExamController;
 
 Route::get('/', function () {
     return view('index');
@@ -52,12 +54,28 @@ Route::middleware('auth')->group(function () {
         Route::get('import/question-options', [QuestionOptionController::class, 'importForm'])->name('question-options.import.form');
         Route::post('import/question-options', [QuestionOptionController::class, 'import'])->name('question-options.import');
 
+        Route::resource('packages', PackageController::class);
+        Route::post('packages/{package}/fill', [PackageController::class, 'fill'])->name('packages.fill');
+        Route::post('packages/{package}/sections/{section}/regenerate', [PackageController::class, 'regenerateSection'])->name('packages.sections.regenerate');
+        Route::delete('packages/{package}/questions/{item}', [PackageController::class, 'removeQuestion'])->name('packages.questions.remove');
+        Route::post('packages/{package}/publish', [PackageController::class, 'publish'])->name('packages.publish');
+        Route::post('packages/{package}/unpublish', [PackageController::class, 'unpublish'])->name('packages.unpublish');
+
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::get('notifications/{batchId}', [NotificationController::class, 'show'])->name('notifications.show');
     });
 });
 
 Route::middleware('auth')->group(function () {
+    Route::prefix('exam')->name('exam.')->group(function () {
+        Route::get('/', [ExamController::class, 'index'])->name('index');
+        Route::post('packages/{package}/start', [ExamController::class, 'start'])->name('start');
+        Route::get('attempts/{attempt}', [ExamController::class, 'take'])->name('take');
+        Route::post('attempts/{attempt}/answer', [ExamController::class, 'answer'])->name('answer');
+        Route::post('attempts/{attempt}/submit', [ExamController::class, 'submit'])->name('submit');
+        Route::get('attempts/{attempt}/result', [ExamController::class, 'result'])->name('result');
+    });
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

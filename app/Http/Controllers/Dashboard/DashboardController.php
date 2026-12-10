@@ -27,25 +27,25 @@ class DashboardController extends Controller
 
         $statConfigs = [
             'total_categories' => [
-                'label' => 'Total Categories',
+                'label' => __('Total Categories'),
                 'color' => 'blue',
                 'icon' => 'folder-tree',
                 'query' => Category::query(),
             ],
             'total_stimuli' => [
-                'label' => 'Total Stimuli',
+                'label' => __('Total Stimuli'),
                 'color' => 'yellow',
                 'icon' => 'book-open',
                 'query' => Stimulus::query(),
             ],
             'total_questions' => [
-                'label' => 'Total Questions',
+                'label' => __('Total Questions'),
                 'color' => 'green',
                 'icon' => 'help-circle',
                 'query' => Question::query(),
             ],
             'published_questions' => [
-                'label' => 'Published Questions',
+                'label' => __('Published Questions'),
                 'color' => 'green',
                 'icon' => 'check-circle',
                 'query' => Question::where('status', 'published'),
