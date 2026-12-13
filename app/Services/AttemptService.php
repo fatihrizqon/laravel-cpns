@@ -120,37 +120,46 @@ class AttemptService
      */
     public function saveAnswer(Attempt $attempt, int $questionId, array $changes): AttemptAnswer
     {
-        $deadline = $attempt->expires_at->copy()->addSeconds((int) config('exam.grace_seconds', 5));
+        $result = DB::transaction(function () use ($attempt, $questionId, $changes) {
+            $locked = Attempt::whereKey($attempt->id)->lockForUpdate()->firstOrFail();
+            $deadline = $locked->expires_at->copy()->addSeconds((int) config('exam.grace_seconds', 5));
 
-        if (!$attempt->isOngoing() || now()->greaterThan($deadline)) {
-            if ($attempt->isOngoing()) {
-                $this->finalize($attempt, Attempt::EXPIRED);
+            if (!$locked->isOngoing() || now()->greaterThan($deadline)) {
+                if ($locked->isOngoing()) {
+                    $this->finalize($locked, Attempt::EXPIRED);
+                }
+                return null;
             }
+
+            $answer = AttemptAnswer::where('attempt_id', $locked->id)
+                ->where('question_id', $questionId)
+                ->firstOrFail();
+
+            if (array_key_exists('option_id', $changes)) {
+                $optionId = $changes['option_id'];
+
+                if ($optionId !== null && !in_array((int) $optionId, $answer->option_order ?? [], true)) {
+                    throw ValidationException::withMessages(['option_id' => 'Opsi tidak valid untuk soal ini.']);
+                }
+
+                $answer->option_id = $optionId;
+                $answer->answered_at = $optionId === null ? null : now();
+            }
+
+            if (array_key_exists('is_flagged', $changes)) {
+                $answer->is_flagged = (bool) $changes['is_flagged'];
+            }
+
+            $answer->save();
+
+            return $answer;
+        });
+
+        if ($result === null) {
             throw new AttemptClosedException('Waktu ujian sudah habis.');
         }
 
-        $answer = AttemptAnswer::where('attempt_id', $attempt->id)
-            ->where('question_id', $questionId)
-            ->firstOrFail();
-
-        if (array_key_exists('option_id', $changes)) {
-            $optionId = $changes['option_id'];
-
-            if ($optionId !== null && !in_array((int) $optionId, $answer->option_order ?? [], true)) {
-                throw ValidationException::withMessages(['option_id' => 'Opsi tidak valid untuk soal ini.']);
-            }
-
-            $answer->option_id = $optionId;
-            $answer->answered_at = $optionId === null ? null : now();
-        }
-
-        if (array_key_exists('is_flagged', $changes)) {
-            $answer->is_flagged = (bool) $changes['is_flagged'];
-        }
-
-        $answer->save();
-
-        return $answer;
+        return $result;
     }
 
     /** Selesaikan attempt (idempotent): hitung skor, snapshot passing grade, tutup attempt. */

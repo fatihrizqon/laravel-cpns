@@ -129,9 +129,9 @@ class QuestionController extends Controller
             $submittedIds = collect($validated['options'])->pluck('id')->filter()->all();
             $question->options()->whereNotIn('id', $submittedIds)->delete();
 
-            // Hindari bentrok unique (question_id, label) saat menukar label antar opsi
-            $question->options()->whereIn('id', $submittedIds)->each(function ($opt) {
-                $opt->update(['label' => '_' . $opt->id]);
+            // Hindari bentrok unique (question_id, label) saat menukar label antar opsi (maks 2 karakter sesuai schema)
+            $question->options()->whereIn('id', $submittedIds)->get()->values()->each(function ($opt, $i) {
+                $opt->update(['label' => '_' . base_convert((string) $i, 10, 36)]);
             });
 
             foreach ($validated['options'] as $index => $row) {

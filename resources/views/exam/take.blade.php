@@ -3,7 +3,7 @@
     <header class="sticky top-0 z-20 bg-white border-b border-gray-200 dark:bg-neutral-800 dark:border-neutral-700">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
             <h1 class="font-semibold truncate">{{ $attempt->package->title }}</h1>
-            <span id="save-state" class="text-xs text-gray-400">Tersimpan</span>
+            <span id="save-state" role="status" class="text-xs text-gray-400">Tersimpan</span>
             <div class="ms-auto flex items-center gap-3">
                 <span id="timer" class="font-mono text-lg font-semibold tabular-nums">--:--:--</span>
                 <button type="button" id="btn-finish" class="py-2 px-3 text-sm font-medium rounded-lg bg-red-600 text-white hover:bg-red-700">Selesai</button>
@@ -11,7 +11,7 @@
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto w-full px-4 py-6 grid gap-6 lg:grid-cols-[1fr_320px] flex-1">
+    <main id="exam-content" class="max-w-7xl mx-auto w-full px-4 py-6 grid gap-6 lg:grid-cols-[1fr_320px] flex-1">
         <section class="bg-white border border-gray-200 rounded-xl p-6 dark:bg-neutral-800 dark:border-neutral-700">
             <div class="flex items-center gap-2 mb-4 text-sm text-gray-500 dark:text-neutral-400">
                 <span id="q-section" class="font-semibold"></span>
@@ -43,7 +43,7 @@
 
 <div id="confirm" class="hidden fixed inset-0 z-30 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white dark:bg-neutral-800 rounded-xl p-6 max-w-sm w-full">
-        <h2 class="font-semibold mb-2">Selesaikan ujian?</h2>
+        <h2 id="confirm-title" class="font-semibold mb-2">Selesaikan ujian?</h2>
         <p id="confirm-text" class="text-sm text-gray-600 dark:text-neutral-300 mb-4"></p>
         <div class="flex justify-end gap-2">
             <button type="button" id="confirm-cancel" class="py-2 px-3 text-sm rounded-lg border border-gray-200 dark:border-neutral-700">Kembali</button>
@@ -71,31 +71,107 @@
     // ---- timer (server is the authority; this is display only) ----
     const endAt = performance.now() + data.seconds_left * 1000;
     let submitting = false;
+    let expired = false;
+    let closed = false;
     function tick() {
-        const left = Math.max(0, Math.round((endAt - performance.now()) / 1000));
+        const left = Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
         const h = String(Math.floor(left / 3600)).padStart(2, '0');
         const m = String(Math.floor(left % 3600 / 60)).padStart(2, '0');
         const s = String(left % 60).padStart(2, '0');
         $('timer').textContent = `${h}:${m}:${s}`;
         $('timer').classList.toggle('text-red-600', left <= 300);
-        if (left <= 0 && !submitting) { submitting = true; $('submit-form').submit(); }
+        if (left === 0 && !expired) {
+            expired = true;
+            finish();
+        }
     }
-    setInterval(tick, 500); tick();
 
-    // ---- autosave: sequential queue so answers never arrive out of order ----
+    // Keep the latest unacknowledged fields together, including explicit nulls.
+    const pending = new Map();
     let chain = Promise.resolve();
-    function save(payload) {
+    let queued = 0;
+
+    function save(change) {
+        const id = change.question_id;
+        const payload = { ...pending.get(id), ...change };
+        pending.set(id, payload);
+        queued++;
         $('save-state').textContent = 'Menyimpan…';
-        chain = chain.then(() => fetch(answerUrl, {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf},
-            body: JSON.stringify(payload),
-        })).then(async (r) => {
-            if (r.status === 409) { const j = await r.json(); location.href = j.redirect; return; }
-            if (!r.ok) throw new Error(r.status);
-            $('save-state').textContent = 'Tersimpan';
-        }).catch(() => { $('save-state').textContent = 'Gagal menyimpan — periksa koneksi'; });
+        chain = chain.then(async () => {
+            // A newer queued snapshot includes these changes.
+            if (closed || pending.get(id) !== payload) return;
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 3500);
+            try {
+                const response = await fetch(answerUrl, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf},
+                    body: JSON.stringify(payload),
+                    signal: controller.signal,
+                });
+                if (response.status === 409) {
+                    const result = await response.json();
+                    closed = true;
+                    location.href = result.redirect;
+                    return;
+                }
+                if (response.ok && pending.get(id) === payload) pending.delete(id);
+            } catch {
+                // Keep the snapshot for retry on reconnect or finish.
+            } finally {
+                clearTimeout(timeout);
+            }
+        }).finally(() => {
+            if (--queued === 0 && !closed) {
+                $('save-state').textContent = pending.size
+                    ? 'Gagal menyimpan — periksa koneksi' : 'Tersimpan';
+            }
+        });
     }
+
+    function retryPending() {
+        for (const change of [...pending.values()]) save(change);
+    }
+
+    async function finish() {
+        if (submitting || closed) return;
+        submitting = true;
+        $('exam-content').inert = true;
+        $('btn-finish').disabled = true;
+        $('confirm-ok').disabled = true;
+        $('confirm-cancel').disabled = true;
+        $('confirm-text').textContent = 'Menunggu konfirmasi penyimpanan…';
+        await chain;
+        if (closed) return;
+        if (pending.size) {
+            retryPending();
+            await chain;
+        }
+        if (closed) return;
+        if (!pending.size) {
+            $('submit-form').submit();
+            return;
+        }
+
+        submitting = false;
+        $('exam-content').inert = expired;
+        $('btn-finish').disabled = expired;
+        $('confirm-title').textContent = expired ? 'Waktu habis' : 'Ujian belum dikirim';
+        const numbers = qs.filter(q => pending.has(q.id)).map(q => q.position).join(', ');
+        $('confirm-text').textContent = 'Perubahan soal ' + numbers +
+            ' belum terkonfirmasi. Periksa koneksi dan coba lagi.' +
+            (expired ? ' Hanya jawaban yang diterima server dalam batas waktu yang dinilai.' : '');
+        $('confirm-cancel').disabled = expired;
+        $('confirm-ok').disabled = false;
+        $('confirm-ok').textContent = 'Coba lagi dan selesaikan';
+        $('confirm').classList.remove('hidden');
+    }
+
+    window.addEventListener('online', () => {
+        if (closed || submitting) return;
+        if (expired) finish();
+        else if (!queued) retryPending();
+    });
 
     // ---- rendering ----
     function renderGrid() {
@@ -150,14 +226,19 @@
     $('grid').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) go(+b.dataset.i); });
 
     $('btn-finish').onclick = () => {
+        $('confirm-title').textContent = 'Selesaikan ujian?';
+        $('confirm-ok').textContent = 'Ya, selesai';
         const blank = qs.filter(q => !q.option_id).length, flagged = qs.filter(q => q.is_flagged).length;
-        $('confirm-text').textContent = `${blank} soal belum dijawab dan ${flagged} ditandai ragu-ragu. Jawaban tidak bisa diubah setelah ini.`;
+        const warn = pending.size > 0 ? ` PERHATIAN: ${pending.size} perubahan belum terkonfirmasi dan akan dicoba ulang saat selesai.` : '';
+        $('confirm-text').textContent = `${blank} soal belum dijawab dan ${flagged} ditandai ragu-ragu. Jawaban tidak bisa diubah setelah ini.${warn}`;
         $('confirm').classList.remove('hidden');
     };
     $('confirm-cancel').onclick = () => $('confirm').classList.add('hidden');
-    $('confirm-ok').onclick = () => { submitting = true; chain.finally(() => $('submit-form').submit()); };
+    $('confirm-ok').onclick = finish;
 
     render();
+    setInterval(tick, 500);
+    tick();
 })();
 </script>
 @endpush

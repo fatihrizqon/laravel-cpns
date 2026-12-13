@@ -23,9 +23,11 @@ Route::get('/locale/{lang}', function (string $lang) {
     return back();
 })->name('locale.switch');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->group(function () {
     Route::prefix('dashboard')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::middleware(\App\Http\Middleware\EnsureAdminAccess::class)->group(function () {
 
         Route::resource('users', UserController::class);
         Route::put('users/{user}/lock', [UserController::class, 'lock'])->name('users.lock');
@@ -64,13 +66,14 @@ Route::middleware('auth')->group(function () {
         Route::delete('packages/{package}/questions/{item}', [PackageController::class, 'removeQuestion'])->name('packages.questions.remove');
         Route::post('packages/{package}/publish', [PackageController::class, 'publish'])->name('packages.publish');
         Route::post('packages/{package}/unpublish', [PackageController::class, 'unpublish'])->name('packages.unpublish');
+        });
 
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::get('notifications/{batchId}', [NotificationController::class, 'show'])->name('notifications.show');
     });
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->group(function () {
     Route::prefix('exam')->name('exam.')->group(function () {
         Route::get('/', [ExamController::class, 'index'])->name('index');
         Route::post('packages/{package}/start', [ExamController::class, 'start'])->name('start');

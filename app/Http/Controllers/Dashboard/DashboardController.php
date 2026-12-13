@@ -7,7 +7,9 @@ use App\Models\Attempt;
 use App\Models\Package;
 use App\Models\Question;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -22,8 +24,8 @@ class DashboardController extends Controller
 
     private function getUserStats(): array
     {
-        $now = Carbon::now();
-        $lastMonth = $now->copy()->subMonth();
+        $now = CarbonImmutable::now();
+        $lastMonth = $now->subMonthNoOverflow();
 
         $statConfigs = [
             'total_questions' => [
@@ -94,10 +96,14 @@ class DashboardController extends Controller
         $year = Carbon::now()->year;
         
         // Menggunakan SQL Aggregation agar tidak menarik jutaan object User ke RAM (Extreme Performance)
+        $monthExpr = DB::getDriverName() === 'sqlite'
+            ? "CAST(strftime('%m', finished_at) AS INTEGER)"
+            : 'EXTRACT(MONTH FROM finished_at)';
+
         $monthlyCounts = Attempt::whereNotNull('finished_at')
             ->whereYear('finished_at', $year)
-            ->selectRaw('EXTRACT(MONTH FROM finished_at) as month, COUNT(*) as count')
-            ->groupByRaw('EXTRACT(MONTH FROM finished_at)')
+            ->selectRaw("{$monthExpr} as month, COUNT(*) as count")
+            ->groupByRaw($monthExpr)
             ->pluck('count', 'month')
             ->toArray();
         
