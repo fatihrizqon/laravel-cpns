@@ -10,10 +10,10 @@
             <div class="text-xs text-blue-700 dark:text-blue-400 space-y-1">
                 <p class="font-semibold">{{ __('Import Guidelines:') }}</p>
                 <ul class="list-disc list-inside space-y-0.5">
-                    <li>{{ __('Files must be in .xlsx or .csv format') }}</li>
-                    <li>{{ __('Required columns: Q Key, Category ID') }}</li>
-                    <li>{{ __('Use the Export file as a template') }}</li>
-                    <li>{{ __('Existing records (matched by q_key) will be skipped') }}</li>
+                    <li>{{ __('Files must be in .xlsx format') }}</li>
+                    <li>{{ __('Required columns: question_code, category, body, and at least 2 options') }}</li>
+                    <li>{{ __('Use the Template file as a reference') }}</li>
+                    <li>{{ __('Existing records (matched by question_code) will be skipped') }}</li>
                 </ul>
             </div>
         </div>
@@ -28,7 +28,7 @@
                     id="import_file"
                     name="import_file"
                     type="file"
-                    accept=".xlsx,.xls,.csv"
+                    accept=".xlsx"
                     required
                     class="block w-full text-sm text-gray-500
                         file:me-4 file:py-2 file:px-4 file:rounded-lg file:border-0
@@ -38,7 +38,7 @@
                 />
                 <p class="mt-1.5 text-xs text-gray-500 dark:text-neutral-400">
                     {{ __('Need a template?') }}
-                    <a href="{{ route('questions.export') }}" class="text-blue-600 underline hover:opacity-80">{{ __('Download template here') }}</a>.
+                    <a href="{{ route('questions.template') }}" class="text-blue-600 underline hover:opacity-80">{{ __('Download template here') }}</a>.
                 </p>
             </div>
         </div>

@@ -23,7 +23,7 @@ class CategoriesExport implements FromCollection, WithHeadings, WithMapping
         return Category::query()
             ->filter($this->request->get('filters'))
             ->search($this->request->get('search'))
-            ->orderBy('created_at', 'desc')
+            ->orderBy('created_at', 'asc')
             ->get();
     }
 

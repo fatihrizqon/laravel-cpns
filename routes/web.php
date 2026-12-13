@@ -45,9 +45,13 @@ Route::middleware('auth')->group(function () {
         Route::post('import/stimuli', [StimulusController::class, 'import'])->name('stimuli.import');
 
         Route::resource('questions', QuestionController::class);
+        Route::get('questions/{question}/options', [QuestionController::class, 'optionsForm'])->name('questions.options.form');
+        Route::post('questions/{question}/options', [QuestionController::class, 'saveOptions'])->name('questions.options.save');
         Route::get('export/questions', [QuestionController::class, 'export'])->name('questions.export');
+        Route::get('export/questions/template', [QuestionController::class, 'template'])->name('questions.template');
         Route::get('import/questions', [QuestionController::class, 'importForm'])->name('questions.import.form');
         Route::post('import/questions', [QuestionController::class, 'import'])->name('questions.import');
+        Route::post('import/questions/confirm', [QuestionController::class, 'confirmImport'])->name('questions.import.confirm');
 
         Route::resource('question-options', QuestionOptionController::class);
         Route::get('export/question-options', [QuestionOptionController::class, 'export'])->name('question-options.export');
@@ -74,6 +78,8 @@ Route::middleware('auth')->group(function () {
         Route::post('attempts/{attempt}/answer', [ExamController::class, 'answer'])->name('answer');
         Route::post('attempts/{attempt}/submit', [ExamController::class, 'submit'])->name('submit');
         Route::get('attempts/{attempt}/result', [ExamController::class, 'result'])->name('result');
+        Route::get('attempts/{attempt}/download', [ExamController::class, 'download'])->name('download');
+        Route::get('attempts/{attempt}/download-pdf', [ExamController::class, 'downloadPdf'])->name('download.pdf');
     });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

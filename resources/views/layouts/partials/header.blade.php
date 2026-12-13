@@ -14,7 +14,6 @@
             ['label' => __('Categories'),       'icon' => 'folder-tree', 'route' => 'categories.index',       'active' => 'categories.*'],
             ['label' => __('Stimuli'),          'icon' => 'book-open',   'route' => 'stimuli.index',          'active' => 'stimuli.*'],
             ['label' => __('Questions'),        'icon' => 'help-circle', 'route' => 'questions.index',        'active' => 'questions.*'],
-            ['label' => __('Question Options'), 'icon' => 'list-checks', 'route' => 'question-options.index', 'active' => 'question-options.*'],
         ]],
         ['label' => __('Simulation / Exam'), 'id' => 'exam', 'children' => [
             ['label' => __('Packages'), 'icon' => 'package',         'route' => 'packages.index', 'active' => 'packages.*'],

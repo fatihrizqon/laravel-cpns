@@ -108,6 +108,9 @@ $page_subtitle = __('Manage questions, categories, and review status.');
                                     <td class="px-6 py-4 whitespace-nowrap font-normal text-sm text-gray-800 dark:text-neutral-200">{{ $models->firstItem() + $loop->index }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap font-normal text-sm text-gray-800 dark:text-neutral-200">
                                         <div class="grid lg:flex gap-1">
+                                            <a href="{{ route('questions.options.form', $model->id) }}" title="Opsi Jawaban" class="p-2 inline-flex items-center gap-x-2 text-xs font-normal text-gray-800 shadow-2xs focus:outline-hidden focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none focus:bg-transparent dark:text-emerald-500 dark:hover:text-emerald-400 shrink-0">
+                                                <i data-lucide="list-checks" class="w-4 h-4"></i>
+                                            </a>
                                             <a href="{{ $updateHref($model) }}" onclick="modalFormAjax(this,event)" class="p-2 inline-flex items-center gap-x-2 text-xs font-normal text-gray-800 shadow-2xs focus:outline-hidden focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none focus:bg-transparent dark:text-blue-500 dark:hover:text-blue-400 shrink-0">
                                                 <i data-lucide="settings-2" class="w-4 h-4"></i>
                                             </a>

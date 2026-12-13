@@ -1,12 +1,24 @@
 <x-dashboard-layout>
     <div class="grid gap-6">
-        <div class="grid space-y-2">
-            <a href="{{ route('exam.index') }}" class="text-xs text-gray-500 hover:underline dark:text-neutral-400">&larr; Daftar ujian</a>
-            <h1 class="page-title">Hasil: {{ $attempt->package->title }}</h1>
-            <p class="page-subtitle">
-                Selesai {{ $attempt->finished_at?->timezone(config('app.timezone'))->format('d M Y H:i') }}
-                @if($attempt->status === 'expired') · waktu habis @endif
-            </p>
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="grid space-y-2">
+                <a href="{{ route('exam.index') }}" class="text-xs text-gray-500 hover:underline dark:text-neutral-400">&larr; Daftar ujian</a>
+                <h1 class="page-title">Hasil: {{ $attempt->package->title }}</h1>
+                <p class="page-subtitle">
+                    Selesai {{ $attempt->finished_at?->timezone(config('app.timezone'))->format('d M Y H:i') }}
+                    @if($attempt->status === 'expired') · waktu habis @endif
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('exam.download.pdf', array_filter(['attempt' => $attempt, 'section' => $sectionFilter])) }}" target="_blank" class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-red-600 text-white hover:bg-red-700">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    Download PDF
+                </a>
+                <a href="{{ route('exam.download', array_filter(['attempt' => $attempt, 'section' => $sectionFilter])) }}" class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-600 text-white hover:bg-blue-700">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Download Excel
+                </a>
+            </div>
         </div>
 
         <div class="rounded-xl border p-6 {{ $attempt->is_passed ? 'border-teal-200 bg-teal-50 dark:bg-teal-800/10 dark:border-teal-900' : 'border-red-200 bg-red-50 dark:bg-red-800/10 dark:border-red-900' }}">
@@ -19,19 +31,31 @@
 
         <div class="grid gap-3 sm:grid-cols-3">
             @foreach($attempt->scores as $s)
-            <div class="border border-gray-200 rounded-xl p-4 bg-white dark:bg-neutral-800 dark:border-neutral-700">
+            @php $isActive = $sectionFilter === $s->category->code; @endphp
+            <a href="{{ route('exam.result', [$attempt, 'section' => $s->category->code]) }}"
+               class="block border rounded-xl p-4 bg-white dark:bg-neutral-800 transition {{ $isActive ? 'border-blue-600 ring-2 ring-blue-500/30 dark:border-blue-500' : 'border-gray-200 hover:border-blue-400 dark:border-neutral-700' }}">
                 <p class="text-sm text-gray-500 dark:text-neutral-400">{{ $s->category->code }} · {{ $s->category->name }}</p>
                 <p class="text-2xl font-semibold">{{ $s->score }}<span class="text-sm font-normal text-gray-500"> / {{ $s->max_score }}</span></p>
                 <p class="text-xs {{ $s->passed ? 'text-teal-600' : 'text-red-600' }}">
                     @if($s->passing_grade !== null) Passing grade {{ $s->passing_grade }} — @endif{{ $s->passed ? 'lulus' : 'belum lulus' }}
                 </p>
-            </div>
+            </a>
             @endforeach
         </div>
 
-        <h2 class="font-semibold text-lg">Pembahasan</h2>
+        <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-lg">
+                Pembahasan @if($sectionFilter) ({{ $sectionFilter }}) @endif
+            </h2>
+            @if($sectionFilter)
+                <a href="{{ route('exam.result', $attempt) }}" class="py-1.5 px-3 inline-flex items-center gap-x-1.5 text-xs font-medium rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-300">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Reset Filter
+                </a>
+            @endif
+        </div>
         <div class="grid gap-4">
-            @foreach($attempt->answers as $a)
+            @foreach($answers as $a)
             @php
                 $q = $a->question;
                 $byId = $q->options->keyBy('id');
@@ -43,6 +67,11 @@
                 </div>
                 @if($q->stimulus)<div class="mb-3 p-3 rounded bg-gray-50 text-sm dark:bg-neutral-900">{!! $q->stimulus->body_format === 'html' ? $q->stimulus->body : nl2br(e($q->stimulus->body)) !!}</div>@endif
                 <div class="mb-3">{!! $q->body_format === 'html' ? $q->body : nl2br(e($q->body)) !!}</div>
+                @if($q->image)
+                    <div class="mb-3">
+                        <img src="{{ asset('storage/questions/' . basename($q->image)) }}" alt="Gambar soal" class="max-h-64 rounded-lg border border-gray-200 dark:border-neutral-700" />
+                    </div>
+                @endif
                 <ul class="grid gap-2 text-sm">
                     @foreach(($a->option_order ?? []) as $i => $oid)
                     @php $o = $byId[$oid] ?? null; @endphp
@@ -54,6 +83,11 @@
                             <span class="grow">{{ $o->body }}</span>
                             <span class="text-xs text-gray-500">skor {{ $o->score }}@if($chosen) · pilihanmu @endif</span>
                         </div>
+                        @if($o->image)
+                            <div class="mt-2">
+                                <img src="{{ asset('storage/questions/' . basename($o->image)) }}" alt="Gambar opsi {{ $o->label }}" class="max-h-32 rounded border border-gray-200 dark:border-neutral-700" />
+                            </div>
+                        @endif
                         @if($o->explanation)<p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">{{ $o->explanation }}</p>@endif
                     </li>
                     @endforeach

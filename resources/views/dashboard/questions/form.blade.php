@@ -88,8 +88,11 @@ $action = empty($model->id) ? route('questions.store') : route('questions.update
             <div class="col-span-1 pt-2">
                 <x-input-label for="image">Image</x-input-label>
             </div>
-            <div class="col-span-2">
-                <x-text-input id="image" class="block w-full" type="text" name="image" />
+            <div class="col-span-2 space-y-2">
+                <input id="image" type="file" name="image" accept="image/*" class="block w-full text-sm text-gray-500 file:me-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 dark:text-neutral-400 cursor-pointer" />
+                @if(!empty($model->image))
+                    <img src="{{ asset('storage/questions/' . basename($model->image)) }}" alt="Gambar soal" class="max-h-32 rounded border border-gray-200 dark:border-neutral-700" />
+                @endif
             </div>
         </div>
 

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Question extends Model
 {
@@ -47,6 +48,11 @@ class Question extends Model
     public function stimulus(): BelongsTo
     {
         return $this->belongsTo(Stimulus::class, 'stimulus_id');
+    }
+
+    public function option(): HasOne
+    {
+        return $this->hasOne(QuestionOption::class, 'question_id');
     }
 
     public function options(): HasMany

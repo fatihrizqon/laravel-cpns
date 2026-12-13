@@ -89,5 +89,12 @@ class DatabaseSeeder extends Seeder
         $administratorRole = Role::firstOrCreate(['name' => RolesEnum::Superadmin->value]);
         $administratorRole->syncPermissions(array_values($allPermissions));
         $administrator->assignRole($administratorRole);
+
+        // Inject bank soal jika dump.sql tersedia
+        // $dumpPath = database_path('snippets/dump.sql');
+        // if (file_exists($dumpPath)) {
+        //     $sql = preg_replace('/^\\\\(un)?restrict .*$/m', '', file_get_contents($dumpPath));
+        //     \Illuminate\Support\Facades\DB::unprepared($sql);
+        // }
     }
 }

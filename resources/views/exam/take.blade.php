@@ -65,7 +65,7 @@
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const img = (p) => !p ? '' : (/^(https?:)?\//.test(p) ? p : '/storage/' + p);
+    const img = (p) => !p ? '' : (/^(https?:)?\//.test(p) ? p : '/storage/questions/' + p.replace(/^questions\//, ''));
     const fmt = (body, format) => format === 'html' ? (body ?? '') : esc(body).replace(/\n/g, '<br>');
 
     // ---- timer (server is the authority; this is display only) ----

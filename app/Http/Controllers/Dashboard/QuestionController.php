@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Models\Category;
 use App\Models\Question;
+use App\Models\QuestionOption;
 use App\Models\Stimulus;
 use Illuminate\View\View;
 use App\Exports\QuestionsExport;
@@ -60,11 +61,15 @@ class QuestionController extends Controller
     {
         $model = empty($id) ? new Question : $this->findModel(['id' => $id]);
 
-        $params = $request->all();
+        $params = $request->except('image');
 
         $model->rules(empty($id) ? null : 'update');
 
         $model->validator($params, empty($id) ? null : 'update')->validate();
+
+        if ($request->hasFile('image')) {
+            $request->validate(['image' => ['image', 'max:2048']]);
+        }
 
         if ($request->ajax()) {
             return;
@@ -72,9 +77,92 @@ class QuestionController extends Controller
 
         $model->autoFill($params);
 
+        if ($request->hasFile('image')) {
+            $path = \Illuminate\Support\Facades\Storage::disk('public')->putFile('questions', $request->file('image'));
+            $model->image = basename($path);
+        }
+
         $model->saveOrFail();
 
         return back()->with('success', __('Previous action has been saved.'));
+    }
+
+    /**
+     * Show the answer options page form for a question.
+     */
+    public function optionsForm(string $id): View
+    {
+        $question = $this->findModel(['id' => $id]);
+        $options = $question->options()->orderBy('sort_order')->orderBy('label')->get();
+
+        if ($options->isEmpty()) {
+            $options = collect(['A', 'B', 'C', 'D', 'E'])->map(fn ($label, $index) => new QuestionOption([
+                'label' => $label,
+                'score' => 0,
+                'sort_order' => $index + 1,
+            ]));
+        }
+
+        return view('dashboard.questions.options', compact('question', 'options'));
+    }
+
+    /**
+     * Save all answer options for a question.
+     */
+    public function saveOptions(Request $request, string $id)
+    {
+        $question = $this->findModel(['id' => $id]);
+
+        $validated = $request->validate([
+            'options' => ['required', 'array', 'min:1'],
+            'options.*.id' => ['nullable', 'integer'],
+            'options.*.label' => ['required', 'string', 'max:2', 'distinct'],
+            'options.*.body' => ['nullable', 'string'],
+            'options.*.image' => ['nullable', 'string', 'max:255'],
+            'options.*.image_file' => ['nullable', 'image', 'max:2048'],
+            'options.*.score' => ['nullable', 'integer', 'min:0', 'max:255'],
+            'options.*.explanation' => ['nullable', 'string'],
+            'options.*.sort_order' => ['nullable', 'integer', 'min:0', 'max:255'],
+        ]);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($question, $validated, $request) {
+            $submittedIds = collect($validated['options'])->pluck('id')->filter()->all();
+            $question->options()->whereNotIn('id', $submittedIds)->delete();
+
+            // Hindari bentrok unique (question_id, label) saat menukar label antar opsi
+            $question->options()->whereIn('id', $submittedIds)->each(function ($opt) {
+                $opt->update(['label' => '_' . $opt->id]);
+            });
+
+            foreach ($validated['options'] as $index => $row) {
+                $option = !empty($row['id'])
+                    ? QuestionOption::where('question_id', $question->id)->find($row['id'])
+                    : null;
+
+                if (!$option) {
+                    $option = new QuestionOption(['question_id' => $question->id]);
+                }
+
+                $imageName = $row['image'] ?? null;
+                if ($request->hasFile("options.{$index}.image_file")) {
+                    $path = \Illuminate\Support\Facades\Storage::disk('public')->putFile('questions', $request->file("options.{$index}.image_file"));
+                    $imageName = basename($path);
+                }
+
+                $option->fill([
+                    'label' => strtoupper(trim($row['label'])),
+                    'body' => $row['body'] ?? null,
+                    'image' => $imageName,
+                    'score' => $row['score'] ?? 0,
+                    'explanation' => $row['explanation'] ?? null,
+                    'sort_order' => $row['sort_order'] ?? ($index + 1),
+                ]);
+                $option->saveOrFail();
+            }
+        });
+
+        return redirect()->route('questions.options.form', $question->id)
+            ->with('success', __('Previous action has been saved.'));
     }
 
     /**
@@ -97,6 +185,17 @@ class QuestionController extends Controller
     }
 
     /**
+     * Download import template (.xlsx) with 1 example row (A-E).
+     */
+    public function template()
+    {
+        return Excel::download(
+            new QuestionsExport(null, true),
+            'questions_template.xlsx',
+        );
+    }
+
+    /**
      * Show the import form for questions (loaded via AJAX modal).
      */
     public function importForm()
@@ -105,46 +204,45 @@ class QuestionController extends Controller
     }
 
     /**
-     * Import a listing of the resource.
+     * Upload, validate, and show preview before confirming import.
      */
-    public function import(Request $request)
+    public function import(Request $request, \App\Services\QuestionImportService $importService)
     {
         $request->validate([
-            'import_file' => 'required|file|mimes:xlsx,csv,xls',
-        ]);
-
-        $batchId  = (string) \Illuminate\Support\Str::uuid();
-        $filename = $request->file('import_file')->getClientOriginalName();
-
-        \App\Models\ImportBatch::create([
-            'batch_id'          => $batchId,
-            'user_id'           => auth()->id(),
-            'module_name'       => 'questions',
-            'original_filename' => $filename,
-            'status'            => 'pending',
+            'import_file' => 'required|file|mimes:xlsx',
         ]);
 
         try {
-            Excel::import(new \App\Imports\QuestionsImport($batchId), $request->file('import_file'));
+            $preview = $importService->preparePreview($request->file('import_file'));
+            session()->put("question_import_{$preview['token']}", $preview);
+
+            return view('dashboard.questions.import-preview', compact('preview'));
         } catch (\Throwable $e) {
-            \Log::error('Synchronous import failed: ' . $e->getMessage());
-
-            $batch = \App\Models\ImportBatch::where('batch_id', $batchId)->first();
-            if ($batch) {
-                $batch->update(['status' => 'failed', 'error_rows' => 1]);
-                \App\Models\ImportError::create([
-                    'import_batch_id' => $batchId,
-                    'module_name'     => 'questions',
-                    'row_data'        => ['error' => 'File Read Error'],
-                    'error_message'   => $e->getMessage(),
-                ]);
-                $batch->refresh();
-                auth()->user()->notify(new \App\Notifications\ImportCompletedNotification($batch));
-            }
-
             return back()->with('error', __('Import failed: :message', ['message' => $e->getMessage()]));
         }
+    }
 
-        return back()->with('success', __('File ":filename" is being processed in the background. Check notifications for details.', ['filename' => $filename]));
+    /**
+     * Confirm and commit validated import rows.
+     */
+    public function confirmImport(Request $request, \App\Services\QuestionImportService $importService)
+    {
+        $request->validate([
+            'token' => 'required|string',
+        ]);
+
+        $token = $request->input('token');
+        $preview = session()->pull("question_import_{$token}");
+
+        if (!$preview) {
+            return redirect()->route('questions.index')
+                ->with('error', 'Sesi preview import sudah kedaluwarsa. Silakan upload ulang.');
+        }
+
+        $summary = $importService->commit($preview);
+
+        return redirect()->route('questions.index')
+            ->with('success', "Import selesai: {$summary['imported']} berhasil, {$summary['skipped']} dilewati, {$summary['failed']} gagal.")
+            ->with('import_summary', $summary);
     }
 }

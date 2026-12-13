@@ -39,7 +39,7 @@ class QuestionsImport extends BaseImport
             'image'          => $row['image'] ?? null,
             'explanation'    => $row['explanation'] ?? null,
             'difficulty'     => $row['difficulty'] ?? null,
-            'status'         => $row['status'] ?? 'draft',
+            'status'         => $row['status'] ?? 'published',
             'review_note'    => $row['review_note'] ?? null,
             'created_at'     => $this->currentTimestamp,
             'updated_at'     => $this->currentTimestamp,

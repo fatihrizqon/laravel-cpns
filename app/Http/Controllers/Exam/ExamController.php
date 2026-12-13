@@ -113,7 +113,7 @@ class ExamController extends Controller
         return redirect()->route('exam.result', $attempt);
     }
 
-    public function result(Attempt $attempt)
+    public function result(Request $request, Attempt $attempt)
     {
         Gate::authorize('view', $attempt);
 
@@ -129,6 +129,54 @@ class ExamController extends Controller
             'answers.scoredRoot',
         ]);
 
-        return view('exam.result', compact('attempt'));
+        $sectionFilter = $request->get('section');
+        $answers = $attempt->answers->sortBy('position')
+            ->when($sectionFilter, fn ($c) => $c->filter(fn ($a) => $a->scoredRoot?->code === $sectionFilter))
+            ->values();
+
+        return view('exam.result', compact('attempt', 'answers', 'sectionFilter'));
+    }
+
+    public function download(Request $request, Attempt $attempt)
+    {
+        Gate::authorize('view', $attempt);
+
+        if ($attempt->isOngoing()) {
+            return redirect()->route('exam.take', $attempt);
+        }
+
+        $sectionFilter = $request->get('section');
+        $suffix = $sectionFilter ? '_' . strtolower($sectionFilter) : '';
+        $filename = 'hasil_ujian_' . \Illuminate\Support\Str::slug($attempt->package->title) . '_' . $attempt->id . $suffix . '.xlsx';
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\AttemptResultExport($attempt, $sectionFilter),
+            $filename
+        );
+    }
+
+    public function downloadPdf(Request $request, Attempt $attempt)
+    {
+        Gate::authorize('view', $attempt);
+
+        if ($attempt->isOngoing()) {
+            return redirect()->route('exam.take', $attempt);
+        }
+
+        $attempt->load([
+            'user',
+            'package',
+            'scores.category',
+            'answers.question.options',
+            'answers.question.stimulus',
+            'answers.scoredRoot',
+        ]);
+
+        $sectionFilter = $request->get('section');
+        $answers = $attempt->answers->sortBy('position')
+            ->when($sectionFilter, fn ($c) => $c->filter(fn ($a) => $a->scoredRoot?->code === $sectionFilter))
+            ->values();
+
+        return view('exam.result-pdf', compact('attempt', 'answers', 'sectionFilter'));
     }
 }
