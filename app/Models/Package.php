@@ -108,7 +108,7 @@ class Package extends Model
             if ($value === '' || $value === null) {
                 continue;
             }
-            if (in_array($column, ['status'], true)) {
+            if (in_array($column, ['status', 'shuffle_questions', 'shuffle_options'], true)) {
                 $query->where($column, $value);
             }
         }

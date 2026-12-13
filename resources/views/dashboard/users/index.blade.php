@@ -69,18 +69,8 @@ $page_subtitle = __('Manage user accounts, permissions, and credential access.')
                             </button>
 
                             <x-modal-filter :route="$indexHref">
-                                <div class="grid grid-cols-3 items-start gap-4">
-                                    <div class="col-span-1 pt-2">
-                                        <x-input-label for="status" value="Status" />
-                                    </div>
-                                    <div class="col-span-2">
-                                        <select id="status" name="filters[status]" class="py-3 px-4 pe-9 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600">
-                                            <option value="">All</option>
-                                            <option value="1" {{ request('filters.status')==='1' ? 'selected' : '' }}>Active</option>
-                                            <option value="0" {{ request('filters.status')==='0' ? 'selected' : '' }}>Inactive</option>
-                                        </select>
-                                    </div>
-                                </div>
+                                <x-filter-select field="status" label="Status" :options="[1 => 'Aktif', 0 => 'Nonaktif']" />
+                                <x-filter-select field="email_verified_at" label="Verifikasi email" :options="['true' => 'Sudah', 'false' => 'Belum']" />
                             </x-modal-filter>
 
 

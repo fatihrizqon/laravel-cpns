@@ -32,18 +32,9 @@ $page_subtitle = 'Susun paket simulasi dari bank soal, lalu publikasikan agar pe
                             </button>
 
                             <x-modal-filter :route="$indexHref">
-                                <div class="grid grid-cols-3 items-start gap-4">
-                                    <div class="col-span-1 pt-2">
-                                        <x-input-label for="status" value="Status" />
-                                    </div>
-                                    <div class="col-span-2">
-                                        <select id="status" name="filters[status]" class="py-3 px-4 pe-9 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400">
-                                            <option value="">Semua</option>
-                                            <option value="draft" @selected(request('filters.status')==='draft')>Draft</option>
-                                            <option value="published" @selected(request('filters.status')==='published')>Terbit</option>
-                                        </select>
-                                    </div>
-                                </div>
+                                <x-filter-select field="status" label="Status" :options="['draft' => 'Draf', 'published' => 'Terbit']" />
+                                <x-filter-select field="shuffle_questions" label="Acak soal" :options="[1 => 'Ya', 0 => 'Tidak']" />
+                                <x-filter-select field="shuffle_options" label="Acak opsi" :options="[1 => 'Ya', 0 => 'Tidak']" />
                             </x-modal-filter>
 
                             <x-search-input :route="$indexHref" />

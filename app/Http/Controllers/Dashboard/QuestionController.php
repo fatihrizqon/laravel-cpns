@@ -30,7 +30,13 @@ class QuestionController extends Controller
                           ->appends('query', null)
                           ->withQueryString();
 
-        return view('dashboard.questions.index', compact('models'));
+        $choices = Category::orderBy('code')->get(['id', 'code', 'name', 'is_scored_root']);
+        $categories = $choices->mapWithKeys(fn ($category) => [$category->id => $category->code.' - '.$category->name]);
+        $subtests = $categories->only($choices->where('is_scored_root', true)->modelKeys());
+        $difficulties = Question::whereNotNull('difficulty')->where('difficulty', '!=', '')
+            ->distinct()->orderBy('difficulty')->pluck('difficulty', 'difficulty');
+
+        return view('dashboard.questions.index', compact('models', 'categories', 'subtests', 'difficulties'));
     }
 
     /**

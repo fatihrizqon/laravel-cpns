@@ -67,19 +67,8 @@ $page_subtitle = __('Manage shared reading passages and stimulus images.');
                             </button>
 
                             <x-modal-filter :route="$indexHref">
-                                <div class="grid grid-cols-3 items-start gap-4">
-                                    <div class="col-span-1 pt-2">
-                                        <x-input-label for="body_format" value="Body Format" />
-                                    </div>
-                                    <div class="col-span-2">
-                                        <select id="body_format" name="filters[body_format]" class="py-3 px-4 pe-9 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600">
-                                            <option value="">All</option>
-                                            <option value="text" {{ request('filters.body_format')==='text' ? 'selected' : '' }}>text</option>
-                                            <option value="html" {{ request('filters.body_format')==='html' ? 'selected' : '' }}>html</option>
-                                            <option value="latex" {{ request('filters.body_format')==='latex' ? 'selected' : '' }}>latex</option>
-                                        </select>
-                                    </div>
-                                </div>
+                                <x-filter-select field="body_format" label="Format isi" :options="['text' => 'Teks', 'html' => 'HTML', 'latex' => 'LaTeX']" />
+                                <x-filter-select field="image" label="Gambar" :options="['true' => 'Ada', 'false' => 'Tidak ada']" />
                             </x-modal-filter>
 
                             <!-- Search -->

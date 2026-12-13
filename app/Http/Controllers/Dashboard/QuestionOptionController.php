@@ -28,7 +28,10 @@ class QuestionOptionController extends Controller
                                 ->appends('query', null)
                                 ->withQueryString();
 
-        return view('dashboard.question-options.index', compact('models'));
+        $labels = QuestionOption::distinct()->orderBy('label')->pluck('label', 'label');
+        $scores = QuestionOption::distinct()->orderBy('score')->pluck('score', 'score');
+
+        return view('dashboard.question-options.index', compact('models', 'labels', 'scores'));
     }
 
     /**

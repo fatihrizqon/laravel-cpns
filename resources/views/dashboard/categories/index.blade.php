@@ -67,18 +67,9 @@ $page_subtitle = __('Manage categories, hierarchy, and scoring configuration.');
                             </button>
 
                             <x-modal-filter :route="$indexHref">
-                                <div class="grid grid-cols-3 items-start gap-4">
-                                    <div class="col-span-1 pt-2">
-                                        <x-input-label for="is_scored_root" value="Scored Root" />
-                                    </div>
-                                    <div class="col-span-2">
-                                        <select id="is_scored_root" name="filters[is_scored_root]" class="py-3 px-4 pe-9 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600">
-                                            <option value="">All</option>
-                                            <option value="1" {{ request('filters.is_scored_root')==='1' ? 'selected' : '' }}>Yes</option>
-                                            <option value="0" {{ request('filters.is_scored_root')==='0' ? 'selected' : '' }}>No</option>
-                                        </select>
-                                    </div>
-                                </div>
+                                <x-filter-select field="is_scored_root" label="Subtes bernilai" :options="[1 => 'Ya', 0 => 'Tidak']" />
+                                <x-filter-select field="parent_id" label="Posisi" :options="['false' => 'Kategori utama', 'true' => 'Subkategori']" />
+                                <x-filter-select field="passing_grade" label="Ambang batas" :options="['true' => 'Ada', 'false' => 'Tidak ada']" />
                             </x-modal-filter>
 
                             <!-- Search -->

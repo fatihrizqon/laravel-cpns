@@ -67,21 +67,10 @@ $page_subtitle = __('Manage question answer options and scores.');
                             </button>
 
                             <x-modal-filter :route="$indexHref">
-                                <div class="grid grid-cols-3 items-start gap-4">
-                                    <div class="col-span-1 pt-2">
-                                        <x-input-label for="label" value="Label" />
-                                    </div>
-                                    <div class="col-span-2">
-                                        <select id="label" name="filters[label]" class="py-3 px-4 pe-9 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600">
-                                            <option value="">All</option>
-                                            <option value="A" {{ request('filters.label')==='A' ? 'selected' : '' }}>A</option>
-                                            <option value="B" {{ request('filters.label')==='B' ? 'selected' : '' }}>B</option>
-                                            <option value="C" {{ request('filters.label')==='C' ? 'selected' : '' }}>C</option>
-                                            <option value="D" {{ request('filters.label')==='D' ? 'selected' : '' }}>D</option>
-                                            <option value="E" {{ request('filters.label')==='E' ? 'selected' : '' }}>E</option>
-                                        </select>
-                                    </div>
-                                </div>
+                                <x-filter-select field="label" label="Label" :options="$labels" />
+                                <x-filter-select field="score" label="Skor" :options="$scores" />
+                                <x-filter-select field="explanation" label="Pembahasan" :options="['true' => 'Ada', 'false' => 'Tidak ada']" />
+                                <x-filter-select field="image" label="Gambar" :options="['true' => 'Ada', 'false' => 'Tidak ada']" />
                             </x-modal-filter>
 
                             <!-- Search -->

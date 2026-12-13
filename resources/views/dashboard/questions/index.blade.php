@@ -67,19 +67,13 @@ $page_subtitle = __('Manage questions, categories, and review status.');
                             </button>
 
                             <x-modal-filter :route="$indexHref">
-                                <div class="grid grid-cols-3 items-start gap-4">
-                                    <div class="col-span-1 pt-2">
-                                        <x-input-label for="status" value="Status" />
-                                    </div>
-                                    <div class="col-span-2">
-                                        <select id="status" name="filters[status]" class="py-3 px-4 pe-9 block w-full border-gray-200 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:placeholder-neutral-500 dark:focus:ring-neutral-600">
-                                            <option value="">All</option>
-                                            <option value="draft" {{ request('filters.status')==='draft' ? 'selected' : '' }}>draft</option>
-                                            <option value="needs_review" {{ request('filters.status')==='needs_review' ? 'selected' : '' }}>needs_review</option>
-                                            <option value="published" {{ request('filters.status')==='published' ? 'selected' : '' }}>published</option>
-                                        </select>
-                                    </div>
-                                </div>
+                                <x-filter-select field="status" label="Status" :options="['draft' => 'Draf', 'needs_review' => 'Perlu ditinjau', 'published' => 'Terbit']" />
+                                <x-filter-select field="scored_root_id" label="Subtes" :options="$subtests" />
+                                <x-filter-select field="category_id" label="Kategori" :options="$categories" />
+                                <x-filter-select field="difficulty" label="Kesulitan" :options="$difficulties" />
+                                <x-filter-select field="stimulus_id" label="Stimulus" :options="['true' => 'Ada', 'false' => 'Tidak ada']" />
+                                <x-filter-select field="image" label="Gambar" :options="['true' => 'Ada', 'false' => 'Tidak ada']" />
+                                <x-filter-select field="body_format" label="Format isi" :options="['text' => 'Teks', 'html' => 'HTML', 'latex' => 'LaTeX']" />
                             </x-modal-filter>
 
                             <!-- Search -->

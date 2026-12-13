@@ -6,10 +6,11 @@
                 <div class="modal-header">
                     <h1 class="text-xl font-semibold text-gray-800 dark:text-white">Filter</h1>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body space-y-4">
                     {{ $slot }}
                 </div>
                 <div class="modal-footer">
+                    <a href="{{ url()->query($route, request()->except(['filters', 'page'])) }}" class="me-auto text-sm text-blue-600 hover:underline dark:text-blue-400">Reset filter</a>
                     <button type="button" class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-2xs hover:bg-gray-50 focus:outline-hidden focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none dark:bg-neutral-800 dark:border-neutral-700 dark:text-white dark:hover:bg-neutral-700 dark:focus:bg-neutral-700" onclick="window.HSOverlay.close(document.getElementById('hs-filter-modal'))">
                         Cancel
                     </button>
